@@ -1,0 +1,138 @@
+# CodeRabbit Configuration
+# https://docs.coderabbit.ai/guides/configure-coderabbit
+
+language: "en-US"
+early_access: true
+
+# Review settings
+reviews:
+  profile: "assertive"
+  request_changes_workflow: true
+  high_level_summary: true
+  high_level_summary_placeholder: "@coderabbitai summary"
+  poem: false
+  review_status: true
+  collapse_walkthrough: false
+  sequence_diagrams: true
+  changed_files_summary: true
+  
+  # Auto-review settings
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - main
+      - master
+      - develop
+
+  # Path-specific review instructions
+  path_instructions:
+    - path: "**/*.ts"
+      instructions: |
+        Focus on:
+        - TypeScript type safety and proper typing
+        - Security vulnerabilities (SQL injection, XSS, etc.)
+        - Proper error handling with try-catch
+        - No hardcoded secrets or credentials
+        - Async/await best practices
+        
+    - path: "**/*.tsx"
+      instructions: |
+        Focus on:
+        - React best practices and hooks usage
+        - Component accessibility (a11y)
+        - Performance issues (unnecessary re-renders, missing memo)
+        - Proper prop typing
+        - XSS prevention in JSX
+        
+    - path: "**/*.js"
+      instructions: |
+        Focus on:
+        - Security vulnerabilities
+        - Error handling
+        - Code quality and maintainability
+        
+    - path: "**/api/**"
+      instructions: |
+        Focus on:
+        - Input validation and sanitization
+        - Authentication and authorization checks
+        - SQL injection prevention
+        - Rate limiting considerations
+        - Proper HTTP status codes
+        - Error response handling
+        
+    - path: "**/kestra/**/*.yml"
+      instructions: |
+        Focus on:
+        - Workflow logic correctness
+        - Secret handling (no hardcoded secrets)
+        - Error handling in tasks
+        - Proper task dependencies
+
+# Chat settings
+chat:
+  auto_reply: true
+
+# Knowledge base settings
+knowledge_base:
+  opt_out: false
+  learnings:
+    scope: auto
+  issues:
+    scope: auto
+  jira:
+    project_keys: []
+  linear:
+    team_keys: []
+
+# Tool integrations
+tools:
+  github-hierarchical-review:
+    enabled: true
+  eslint:
+    enabled: true
+  biome:
+    enabled: true
+  markdownlint:
+    enabled: true
+  shellcheck:
+    enabled: true
+
+# Custom review instructions
+instructions:
+  - name: "Security First"
+    description: "Always prioritize security issues"
+    content: |
+      When reviewing code, always check for:
+      1. SQL injection vulnerabilities
+      2. XSS (Cross-Site Scripting) vulnerabilities
+      3. Hardcoded secrets or credentials
+      4. Path traversal vulnerabilities
+      5. Command injection
+      6. Insecure random number generation
+      7. Missing input validation
+      8. Improper error handling that leaks information
+      
+      Mark security issues as CRITICAL and provide clear fix suggestions.
+
+  - name: "Auto-Fix Hints"
+    description: "Provide auto-fix friendly suggestions"
+    content: |
+      When suggesting fixes:
+      1. Be specific about the exact change needed
+      2. Include the line number
+      3. Provide a code snippet showing the fix
+      4. Explain why this fix resolves the issue
+      
+      Format suggestions for easy automated processing.
+
+# Webhook configuration for Self-Healing Agent integration
+# Note: Configure the actual URL in CodeRabbit dashboard
+webhooks:
+  - url: "${DASHBOARD_URL}/api/webhook"
+    events:
+      - review_completed
+      - comment_created
+      - issue_detected
+    secret: "${CODERABBIT_WEBHOOK_SECRET}"

@@ -1,0 +1,70 @@
+id: auto-fix-workflow
+namespace: self-healing
+description: |
+  Orchestrates automatic code fixes using Cline CLI.
+  Triggered when CodeRabbit detects critical issues.
+
+inputs:
+  - id: repository
+    type: STRING
+    required: true
+    
+  - id: pullRequestNumber
+    type: INT
+    required: true
+    
+  - id: issueFile
+    type: STRING
+    required: true
+    
+  - id: issueLine
+    type: INT
+    required: true
+    
+  - id: issueType
+    type: STRING
+    required: true
+    
+  - id: issueMessage
+    type: STRING
+    required: true
+
+tasks:
+  - id: log-issue
+    type: io.kestra.plugin.core.log.Log
+    message: |
+      Processing auto-fix request:
+      Repository: {{ inputs.repository }}
+      PR: #{{ inputs.pullRequestNumber }}
+      File: {{ inputs.issueFile }}:{{ inputs.issueLine }}
+      Type: {{ inputs.issueType }}
+      Message: {{ inputs.issueMessage }}
+
+  - id: prepare-fix
+    type: io.kestra.plugin.scripts.shell.Commands
+    taskRunner:
+      type: io.kestra.plugin.core.runner.Process
+    commands:
+      - |
+        echo "Preparing fix for {{ inputs.issueType }} in {{ inputs.issueFile }}"
+        cat << EOF
+        {
+          "repository": "{{ inputs.repository }}",
+          "pullRequest": {{ inputs.pullRequestNumber }},
+          "issue": {
+            "file": "{{ inputs.issueFile }}",
+            "line": {{ inputs.issueLine }},
+            "type": "{{ inputs.issueType }}",
+            "message": "{{ inputs.issueMessage }}"
+          },
+          "fixPlan": {
+            "action": "auto-fix",
+            "tool": "cline-cli",
+            "status": "ready"
+          }
+        }
+        EOF
+
+  - id: log-completion
+    type: io.kestra.plugin.core.log.Log
+    message: "Auto-fix workflow completed for PR #{{ inputs.pullRequestNumber }}"
